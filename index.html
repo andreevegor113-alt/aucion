@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RED LOT — Игровой Аукцион v2</title>
+<title>RED LOT — Игровой Аукцион v3</title>
 <style>
   :root {
     --bg-dark: #090304;
@@ -29,18 +29,19 @@
 
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: radial-gradient(circle at 50% 0%, #2a080e 0%, var(--bg-dark) 65%);
+    background: radial-gradient(circle at 50% 0%, #2a080e 0%, var(--bg-dark) 70%);
     color: var(--text-main);
     min-height: 100vh;
-    line-height: 1.5;
-    padding-bottom: 48px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
   }
 
   header {
-    background: rgba(20, 7, 9, 0.85);
+    background: rgba(20, 7, 9, 0.9);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 16px 24px;
+    padding: 12px 24px;
     position: sticky;
     top: 0;
     z-index: 100;
@@ -48,32 +49,32 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
 
   .brand-badge {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
     background: linear-gradient(135deg, var(--red-bright), var(--red-deep));
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 900;
-    font-size: 20px;
-    box-shadow: 0 0 20px var(--red-glow);
+    font-size: 18px;
+    box-shadow: 0 0 18px var(--red-glow);
   }
 
   .brand h1 {
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 800;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
   }
 
@@ -84,39 +85,48 @@
   .header-stats {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     flex-wrap: wrap;
   }
 
   .stat-pill {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    padding: 8px 14px;
+    padding: 6px 13px;
     border-radius: 999px;
     font-size: 13px;
     color: var(--text-muted);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
 
   .stat-pill strong {
     color: var(--text-main);
-    font-size: 15px;
+    font-size: 14px;
   }
 
-  .container {
-    max-width: 1480px;
-    margin: 28px auto 0;
-    padding: 0 20px;
+  /* 3-Column Layout: Left Lots | Center Big Wheel | Right Controls */
+  .workspace {
+    flex: 1;
+    max-width: 1760px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 20px 36px;
     display: grid;
-    grid-template-columns: 1fr 520px;
-    gap: 24px;
+    grid-template-columns: 380px 1fr 340px;
+    gap: 20px;
     align-items: start;
   }
 
-  @media (max-width: 1120px) {
-    .container {
+  @media (max-width: 1360px) {
+    .workspace {
+      grid-template-columns: 340px 1fr 310px;
+    }
+  }
+
+  @media (max-width: 1080px) {
+    .workspace {
       grid-template-columns: 1fr;
     }
   }
@@ -125,7 +135,7 @@
     background: var(--bg-panel);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 20px;
+    padding: 16px;
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
   }
 
@@ -133,13 +143,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 18px;
-    gap: 12px;
+    margin-bottom: 14px;
+    gap: 10px;
     flex-wrap: wrap;
   }
 
   .panel-title {
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.6px;
@@ -151,33 +161,20 @@
   .panel-title::before {
     content: "";
     width: 4px;
-    height: 18px;
+    height: 16px;
     background: var(--red-bright);
     border-radius: 4px;
     box-shadow: 0 0 10px var(--red-bright);
   }
 
-  /* Add Lot Form */
-  .add-form {
-    display: grid;
-    grid-template-columns: 1fr 140px auto;
-    gap: 10px;
-    margin-bottom: 20px;
-  }
-
-  @media (max-width: 600px) {
-    .add-form {
-      grid-template-columns: 1fr;
-    }
-  }
-
+  /* Inputs & Buttons */
   input, select {
     background: #0d0405;
     border: 1px solid var(--border);
     color: var(--text-main);
-    padding: 11px 14px;
-    border-radius: 10px;
-    font-size: 14px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 13px;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
@@ -194,10 +191,10 @@
   button {
     cursor: pointer;
     border: none;
-    border-radius: 10px;
+    border-radius: 9px;
     font-weight: 700;
-    font-size: 14px;
-    padding: 11px 16px;
+    font-size: 13px;
+    padding: 9px 14px;
     transition: transform 0.12s, background 0.2s, box-shadow 0.2s, border-color 0.2s;
     display: inline-flex;
     align-items: center;
@@ -237,172 +234,393 @@
     border-color: var(--red-primary);
   }
 
-  .btn-sm {
-    padding: 7px 11px;
-    font-size: 12px;
-    border-radius: 8px;
+  .btn-xs {
+    padding: 4px 8px;
+    font-size: 11px;
+    border-radius: 6px;
   }
 
-  /* Lots List */
+  /* Left Column: Compact Lots List */
+  .left-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 96px);
+  }
+
+  @media (max-width: 1080px) {
+    .left-panel {
+      max-height: none;
+    }
+  }
+
+  .add-form {
+    display: grid;
+    grid-template-columns: 1fr 92px auto;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .list-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(225, 29, 72, 0.16);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .checkbox-label input[type="checkbox"] {
+    accent-color: var(--red-bright);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
   .lots-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 6px;
+    overflow-y: auto;
+    padding-right: 4px;
+    flex: 1;
   }
 
-  .lot-card {
+  .lots-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .lots-list::-webkit-scrollbar-track {
+    background: #0c0305;
+    border-radius: 6px;
+  }
+
+  .lots-list::-webkit-scrollbar-thumb {
+    background: #4c111e;
+    border-radius: 6px;
+  }
+
+  .lots-list::-webkit-scrollbar-thumb:hover {
+    background: var(--red-primary);
+  }
+
+  .lot-row {
     background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    display: grid;
-    grid-template-columns: 38px 1fr auto;
-    align-items: center;
-    gap: 14px;
-    transition: transform 0.2s, border-color 0.2s, background 0.2s, opacity 0.25s;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .lot-card:hover {
-    background: var(--bg-card-hover);
-    border-color: rgba(255, 42, 85, 0.55);
-  }
-
-  .lot-card.leader {
-    border-color: var(--gold);
-    background: linear-gradient(90deg, rgba(251, 191, 36, 0.1), var(--bg-card) 60%);
-  }
-
-  .lot-card.eliminated {
-    opacity: 0.45;
-    border-style: dashed;
-    background: #100406;
-  }
-
-  .lot-card.eliminated .lot-name {
-    text-decoration: line-through;
-    color: var(--text-muted);
-  }
-
-  .lot-rank {
-    width: 36px;
-    height: 36px;
+    border: 1px solid rgba(225, 29, 72, 0.2);
     border-radius: 9px;
-    background: #120507;
-    border: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 14px;
-    color: var(--text-muted);
-  }
-
-  .lot-card.leader .lot-rank {
-    background: rgba(251, 191, 36, 0.18);
-    border-color: var(--gold);
-    color: var(--gold);
-  }
-
-  .lot-info {
-    min-width: 0;
-  }
-
-  .lot-title-row {
-    display: flex;
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
     align-items: center;
     gap: 8px;
-    margin-bottom: 4px;
+    transition: background 0.18s, border-color 0.18s, opacity 0.2s;
   }
 
-  .lot-color-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
+  .lot-row:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(255, 42, 85, 0.5);
+  }
+
+  .lot-row.eliminated {
+    opacity: 0.42;
+    border-style: dashed;
+  }
+
+  .lot-row.eliminated .lot-name {
+    text-decoration: line-through;
+  }
+
+  .lot-name-wrap {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   .lot-name {
-    font-weight: 700;
-    font-size: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .lot-meta {
+  .lot-quick-bids {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 4px;
+  }
+
+  .lot-amount-text {
     font-size: 12px;
+    font-weight: 700;
     color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    margin-right: 4px;
   }
 
-  .lot-bar-bg {
-    height: 4px;
-    background: rgba(255, 255, 255, 0.06);
-    border-radius: 4px;
-    margin-top: 8px;
-    overflow: hidden;
-  }
-
-  .lot-bar-fill {
-    height: 100%;
-    border-radius: 4px;
-    transition: width 0.35s ease;
-  }
-
-  .lot-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-
-  .lot-amount {
-    font-size: 18px;
+  .lot-chance-badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
     font-weight: 800;
     color: #fff;
-    margin-right: 6px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+    min-width: 54px;
+    text-align: center;
     font-variant-numeric: tabular-nums;
   }
 
-  .btn-del {
+  .btn-del-row {
     background: transparent;
     color: #9f1239;
-    padding: 6px 8px;
+    padding: 4px 6px;
+    font-size: 12px;
   }
 
-  .btn-del:hover {
+  .btn-del-row:hover {
     color: var(--red-bright);
-    background: rgba(225, 29, 72, 0.12);
+    background: rgba(225, 29, 72, 0.15);
   }
 
-  /* Right Column: Timer & Wheel */
-  .sidebar {
+  .list-footer {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(225, 29, 72, 0.18);
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Center Column: Huge Roulette Wheel */
+  .center-stage {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 10px;
+    min-height: calc(100vh - 110px);
   }
 
+  .current-sector-banner {
+    background: rgba(20, 7, 9, 0.9);
+    border: 1px solid var(--border);
+    padding: 7px 20px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 14px;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    max-width: 90%;
+    text-align: center;
+  }
+
+  .wheel-wrapper {
+    position: relative;
+    width: min(74vh, 660px);
+    height: min(74vh, 660px);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (max-width: 1080px) {
+    .center-stage {
+      min-height: auto;
+    }
+    .wheel-wrapper {
+      width: min(88vw, 520px);
+      height: min(88vw, 520px);
+    }
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 18px solid transparent;
+    border-right: 18px solid transparent;
+    border-top: 34px solid var(--red-bright);
+    filter: drop-shadow(0 0 8px rgba(255, 42, 85, 0.85)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.9));
+    z-index: 15;
+  }
+
+  .wheel-pointer::after {
+    content: "";
+    position: absolute;
+    top: -32px;
+    left: -12px;
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-top: 24px solid #fff1f2;
+  }
+
+  canvas#wheelCanvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    box-shadow: 0 0 0 8px #26080e, 0 0 55px rgba(225, 29, 72, 0.35);
+  }
+
+  .wheel-center-cap {
+    position: absolute;
+    width: 15%;
+    height: 15%;
+    min-width: 56px;
+    min-height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2a0a10, #090304);
+    border: 4px solid var(--red-bright);
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.9), inset 0 0 14px rgba(225, 29, 72, 0.45);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  /* Right Column: Controls & Timer */
+  .right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .spin-top-row {
+    display: grid;
+    grid-template-columns: 1fr 115px;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .duration-input-box {
+    background: #0d0405;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .duration-input-box label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .duration-field-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .duration-field-wrap input {
+    width: 100%;
+    padding: 3px 6px;
+    font-size: 15px;
+    font-weight: 800;
+    border: none;
+    background: transparent;
+    color: #fff;
+  }
+
+  .duration-field-wrap input:focus {
+    box-shadow: none;
+  }
+
+  .quick-durations {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .seg-btn {
+    padding: 7px 8px;
+    font-size: 12px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .seg-btn:hover:not(:disabled) {
+    border-color: var(--red-primary);
+    color: #fff;
+  }
+
+  .seg-btn.active {
+    background: linear-gradient(135deg, var(--red-bright), var(--red-primary));
+    border-color: var(--red-bright);
+    color: #fff;
+    box-shadow: 0 2px 10px var(--red-glow);
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .mode-hint {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #fda4af;
+    background: rgba(225, 29, 72, 0.1);
+    border: 1px solid rgba(225, 29, 72, 0.25);
+    border-left: 3px solid var(--red-bright);
+    padding: 9px 11px;
+    border-radius: 8px;
+  }
+
+  /* Timer */
   .timer-box {
     text-align: center;
-    padding: 14px;
+    padding: 12px;
     background: radial-gradient(circle at center, rgba(225, 29, 72, 0.16), #0d0405);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 12px;
+    border-radius: 11px;
+    margin-bottom: 10px;
   }
 
   .timer-display {
-    font-size: 44px;
+    font-size: 38px;
     font-weight: 900;
     font-variant-numeric: tabular-nums;
     letter-spacing: 2px;
     color: #fff;
-    text-shadow: 0 0 24px var(--red-glow);
+    text-shadow: 0 0 22px var(--red-glow);
     line-height: 1.1;
   }
 
@@ -419,116 +637,7 @@
   .timer-controls {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-  }
-
-  /* Wheel Settings Controls */
-  .wheel-settings {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    background: #0e0406;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 16px;
-  }
-
-  .setting-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .setting-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-muted);
-  }
-
-  .segmented-group {
-    display: flex;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 3px;
-    gap: 3px;
-  }
-
-  .seg-btn {
-    padding: 6px 12px;
-    font-size: 12px;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--text-muted);
-    font-weight: 700;
-  }
-
-  .seg-btn.active {
-    background: linear-gradient(135deg, var(--red-bright), var(--red-primary));
-    color: #fff;
-    box-shadow: 0 2px 10px var(--red-glow);
-  }
-
-  .mode-hint {
-    font-size: 12px;
-    color: #fda4af;
-    background: rgba(225, 29, 72, 0.1);
-    border-left: 3px solid var(--red-bright);
-    padding: 7px 10px;
-    border-radius: 6px;
-  }
-
-  /* Bigger Roulette Wheel */
-  .wheel-wrapper {
-    position: relative;
-    width: 100%;
-    max-width: 440px;
-    aspect-ratio: 1 / 1;
-    margin: 8px auto 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .wheel-pointer {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: 16px solid transparent;
-    border-right: 16px solid transparent;
-    border-top: 30px solid var(--gold);
-    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
-    z-index: 10;
-  }
-
-  canvas#wheelCanvas {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    box-shadow: 0 0 0 7px #2a0a10, 0 0 42px rgba(225, 29, 72, 0.4);
-  }
-
-  .wheel-center-cap {
-    position: absolute;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #ff476c, #881337);
-    border: 3px solid #fff1f2;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
-    z-index: 5;
-  }
-
-  .spin-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    gap: 6px;
   }
 
   /* Result Modal */
@@ -595,10 +704,11 @@
 
   .empty-state {
     text-align: center;
-    padding: 36px 16px;
+    padding: 28px 14px;
     color: var(--text-muted);
     border: 1px dashed var(--border);
-    border-radius: 12px;
+    border-radius: 10px;
+    font-size: 13px;
   }
 </style>
 </head>
@@ -610,75 +720,94 @@
     <h1>RED <span>LOT</span> AUCTION</h1>
   </div>
   <div class="header-stats">
-    <div class="stat-pill">В игре: <strong id="statActive">0</strong> / <span id="statCount">0</span></div>
+    <div class="stat-pill">В колесе: <strong id="statActive">0</strong> / <span id="statCount">0</span></div>
     <div class="stat-pill">Активный банк: <strong id="statTotal">0 ₽</strong></div>
-    <button class="btn-ghost btn-sm" id="restoreEliminatedBtn" style="display:none;">Вернуть выбывших</button>
-    <button class="btn-ghost btn-sm" id="resetDataBtn" title="Сбросить к стандартным лотам">Сброс</button>
+    <button class="btn-ghost btn-xs" id="restoreEliminatedBtn" style="display:none;">Вернуть выбывших</button>
+    <button class="btn-ghost btn-xs" id="resetDataBtn" title="Сбросить к стандартным лотам">Сброс</button>
   </div>
 </header>
 
-<main class="container">
-  <!-- Left: Lots & Bidding -->
-  <section class="panel">
+<main class="workspace">
+  <!-- LEFT COLUMN: Lots List -->
+  <section class="panel left-panel">
     <div class="panel-header">
       <h2 class="panel-title">Лоты аукциона</h2>
-      <div style="display:flex; gap:8px;">
-        <button class="btn-ghost btn-sm" id="sortBtn">Сортировать по ставке</button>
-      </div>
+      <button class="btn-ghost btn-xs" id="sortBtn">По ставке ↓</button>
     </div>
 
     <form class="add-form" id="addLotForm">
-      <input type="text" id="gameNameInput" placeholder="Название игры (например, Elden Ring)..." required maxlength="60">
-      <input type="number" id="gameBidInput" placeholder="Ставка (₽)" min="1" step="1" required>
-      <button type="submit" class="btn-primary">+ Добавить</button>
+      <input type="text" id="gameNameInput" placeholder="Название игры..." required maxlength="60">
+      <input type="number" id="gameBidInput" placeholder="Ставка" min="1" step="1" required>
+      <button type="submit" class="btn-primary">+</button>
     </form>
 
+    <div class="list-toolbar">
+      <label class="checkbox-label">
+        <input type="checkbox" id="hideEliminatedCheck">
+        <span>Скрыть выбывшие лоты</span>
+      </label>
+      <span id="eliminatedCounter"></span>
+    </div>
+
     <div class="lots-list" id="lotsList"></div>
+
+    <div class="list-footer">
+      <span>Участников в колесе — <strong id="footerWheelCount" style="color:#fff;">0</strong></span>
+      <span id="footerTotalBank">0 ₽</span>
+    </div>
   </section>
 
-  <!-- Right: Timer & Wheel -->
-  <aside class="sidebar">
-    <!-- Roulette -->
+  <!-- CENTER STAGE: Large Multicolor Wheel -->
+  <section class="center-stage">
+    <div class="current-sector-banner" id="currentSectorBanner">
+      Готово к запуску
+    </div>
+
+    <div class="wheel-wrapper">
+      <div class="wheel-pointer"></div>
+      <canvas id="wheelCanvas" width="1100" height="1100"></canvas>
+      <div class="wheel-center-cap">🔥</div>
+    </div>
+  </section>
+
+  <!-- RIGHT COLUMN: Wheel Controls & Timer -->
+  <aside class="right-column">
     <div class="panel">
       <div class="panel-header">
-        <h2 class="panel-title">Колесо аукциона</h2>
+        <h2 class="panel-title">Управление колесом</h2>
       </div>
 
-      <div class="wheel-settings">
-        <div class="setting-row">
-          <span class="setting-label">Режим колеса:</span>
-          <div class="segmented-group" id="modeGroup">
-            <button type="button" class="seg-btn active" data-mode="normal">Обычный</button>
-            <button type="button" class="seg-btn" data-mode="elimination">На выбывание</button>
-          </div>
-        </div>
-
-        <div class="setting-row">
-          <span class="setting-label">Время прокрута:</span>
-          <div class="segmented-group" id="durationGroup">
-            <button type="button" class="seg-btn" data-sec="3">3с</button>
-            <button type="button" class="seg-btn active" data-sec="5">5с</button>
-            <button type="button" class="seg-btn" data-sec="10">10с</button>
-            <button type="button" class="seg-btn" data-sec="15">15с</button>
-            <button type="button" class="seg-btn" data-sec="25">25с</button>
-          </div>
-        </div>
-
-        <div class="mode-hint" id="modeHint">
-          Обычный режим: выпавший на колесе лот сразу становится победителем.
-        </div>
-      </div>
-
-      <div class="wheel-wrapper">
-        <div class="wheel-pointer"></div>
-        <canvas id="wheelCanvas" width="880" height="880"></canvas>
-        <div class="wheel-center-cap"></div>
-      </div>
-
-      <div class="spin-controls">
-        <button class="btn-primary" id="spinBtn" style="width:100%; padding:15px; font-size:16px;">
-          🎰 Крутить рулетку (5 сек)
+      <div class="spin-top-row">
+        <button class="btn-primary" id="spinBtn" style="font-size:15px; padding:12px;">
+          🎰 Крутить
         </button>
+        <div class="duration-input-box">
+          <label for="durationInput">Длительность</label>
+          <div class="duration-field-wrap">
+            <input type="number" id="durationInput" min="1" max="120" value="10">
+            <span style="font-size:12px; color:var(--text-muted);">с.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-durations" id="durationGroup">
+        <button type="button" class="seg-btn" data-sec="3">3с</button>
+        <button type="button" class="seg-btn" data-sec="5">5с</button>
+        <button type="button" class="seg-btn active" data-sec="10">10с</button>
+        <button type="button" class="seg-btn" data-sec="15">15с</button>
+        <button type="button" class="seg-btn" data-sec="30">30с</button>
+      </div>
+
+      <div style="margin-top:14px; font-size:12px; font-weight:700; color:var(--text-muted);">
+        Режим розыгрыша
+      </div>
+      <div class="mode-grid" id="modeGroup">
+        <button type="button" class="seg-btn active" data-mode="normal">Обычный</button>
+        <button type="button" class="seg-btn" data-mode="elimination">Выбывание</button>
+      </div>
+
+      <div class="mode-hint" id="modeHint">
+        Обычный режим: выпавший на колесе лот сразу становится победителем аукциона.
       </div>
     </div>
 
@@ -691,10 +820,10 @@
         <div class="timer-display" id="timerDisplay">05:00</div>
       </div>
       <div class="timer-controls">
-        <button class="btn-primary btn-sm" id="timerToggleBtn">Старт</button>
-        <button class="btn-ghost btn-sm" id="timerAddMinBtn">+1 мин</button>
-        <button class="btn-ghost btn-sm" id="timerSubMinBtn">-1 мин</button>
-        <button class="btn-ghost btn-sm" id="timerResetBtn">5:00</button>
+        <button class="btn-primary btn-xs" id="timerToggleBtn">Старт</button>
+        <button class="btn-ghost btn-xs" id="timerAddMinBtn">+1 мин</button>
+        <button class="btn-ghost btn-xs" id="timerSubMinBtn">-1 мин</button>
+        <button class="btn-ghost btn-xs" id="timerResetBtn">5:00</button>
       </div>
     </div>
   </aside>
@@ -707,39 +836,68 @@
     <div class="winner-label" id="modalLabel">Победитель аукциона</div>
     <div class="winner-title" id="winnerTitle">—</div>
     <div class="winner-sub" id="winnerSub">Банк лота: 0 ₽</div>
-    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;" id="modalButtons">
-      <button class="btn-primary" id="closeModalBtn">Отлично!</button>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn-primary" id="closeModalBtn">Продолжить</button>
       <button class="btn-ghost" id="removeWinnerBtn">Убрать лот из списка</button>
     </div>
   </div>
 </div>
 
 <script>
-  const PALETTE = [
-    "#e11d48", "#be123c", "#f43f5e", "#9f1239",
-    "#fb7185", "#881337", "#dc2626", "#b91c1c",
-    "#ef4444", "#991b1b", "#f97316", "#ea580c"
+  // Яркие контрастные цвета для секторов колеса и бейджей (как на референсе)
+  const DISTINCT_COLORS = [
+    "#3b82f6", // синий
+    "#10b981", // изумрудный
+    "#f59e0b", // янтарный
+    "#ec4899", // розовый
+    "#8b5cf6", // фиолетовый
+    "#06b6d4", // голубой
+    "#ef4444", // алый
+    "#84cc16", // лаймовый
+    "#f97316", // оранжевый
+    "#14b8a6", // бирюзовый
+    "#6366f1", // индиго
+    "#eab308", // жёлтый
+    "#d946ef", // фуксия
+    "#22c55e", // зелёный
+    "#0ea5e9", // небесный
+    "#f43f5e", // малиновый
+    "#a855f7", // пурпурный
+    "#64748b"  // стальной
   ];
 
   const DEFAULT_LOTS = [
-    { id: 1, name: "Cyberpunk 2077: Phantom Liberty", amount: 1500, color: PALETTE[0], eliminated: false },
-    { id: 2, name: "Baldur's Gate 3", amount: 1200, color: PALETTE[1], eliminated: false },
-    { id: 3, name: "Resident Evil 4 Remake", amount: 800, color: PALETTE[2], eliminated: false },
-    { id: 4, name: "Hollow Knight", amount: 500, color: PALETTE[3], eliminated: false }
+    { id: 1, name: "Cyberpunk 2077: Phantom Liberty", amount: 1500, color: DISTINCT_COLORS[0], eliminated: false },
+    { id: 2, name: "Baldur's Gate 3", amount: 1200, color: DISTINCT_COLORS[1], eliminated: false },
+    { id: 3, name: "Resident Evil 4 Remake", amount: 900, color: DISTINCT_COLORS[2], eliminated: false },
+    { id: 4, name: "Dark Souls 2", amount: 750, color: DISTINCT_COLORS[3], eliminated: false },
+    { id: 5, name: "Hollow Knight", amount: 600, color: DISTINCT_COLORS[4], eliminated: false },
+    { id: 6, name: "Disco Elysium", amount: 500, color: DISTINCT_COLORS[5], eliminated: false }
   ];
 
-  const STORAGE_KEY = "red_lot_auction_v2";
+  const STORAGE_KEY = "red_lot_auction_v3";
 
   let lots = loadLots();
-  let wheelMode = "normal"; // "normal" | "elimination"
-  let spinDurationSec = 5;
+  let wheelMode = "normal";
+  let spinDurationSec = 10;
   let currentRotation = 0;
   let isSpinning = false;
   let lastSelectedId = null;
+  let hideEliminated = false;
 
   // Timer state
   let timeLeft = 300;
   let timerInterval = null;
+
+  function getNextDistinctColor() {
+    const usedColors = new Set(lots.map(l => l.color));
+    for (const c of DISTINCT_COLORS) {
+      if (!usedColors.has(c)) return c;
+    }
+    // Если все базовые цвета заняты, генерируем уникальный оттенок по золотому сечению
+    const hue = Math.round((lots.length * 137.508) % 360);
+    return `hsl(${hue}, 78%, 50%)`;
+  }
 
   function loadLots() {
     try {
@@ -747,7 +905,11 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed.map(item => ({ eliminated: false, ...item }));
+          return parsed.map((item, idx) => ({
+            eliminated: false,
+            color: item.color || DISTINCT_COLORS[idx % DISTINCT_COLORS.length],
+            ...item
+          }));
         }
       }
     } catch (e) {}
@@ -776,78 +938,62 @@
     renderLots();
     drawWheel();
     updateStats();
-    updateSpinButtonText();
+    updateCurrentPointerBanner();
     saveLots();
   }
 
   function updateStats() {
     const active = getActiveLots();
-    const hasEliminated = lots.some(l => l.eliminated);
+    const eliminatedCount = lots.length - active.length;
+    const totalBank = getTotalActiveBank();
+
     document.getElementById("statActive").textContent = active.length;
     document.getElementById("statCount").textContent = lots.length;
-    document.getElementById("statTotal").textContent = formatMoney(getTotalActiveBank());
-    document.getElementById("restoreEliminatedBtn").style.display = hasEliminated ? "inline-flex" : "none";
-  }
+    document.getElementById("statTotal").textContent = formatMoney(totalBank);
+    document.getElementById("footerWheelCount").textContent = active.length;
+    document.getElementById("footerTotalBank").textContent = formatMoney(totalBank);
 
-  function updateSpinButtonText() {
-    const spinBtn = document.getElementById("spinBtn");
-    if (isSpinning) return;
-    if (wheelMode === "elimination") {
-      spinBtn.textContent = `💀 Крутить на выбывание (${spinDurationSec} сек)`;
-    } else {
-      spinBtn.textContent = `🎰 Крутить рулетку (${spinDurationSec} сек)`;
-    }
+    document.getElementById("eliminatedCounter").textContent = eliminatedCount > 0 ? `Выбыло: ${eliminatedCount}` : "";
+    document.getElementById("restoreEliminatedBtn").style.display = eliminatedCount > 0 ? "inline-flex" : "none";
   }
 
   function renderLots() {
     const container = document.getElementById("lotsList");
     container.innerHTML = "";
 
-    if (lots.length === 0) {
-      container.innerHTML = `<div class="empty-state">Список лотов пуст. Добавьте первую игру выше!</div>`;
+    const visibleLots = hideEliminated ? lots.filter(l => !l.eliminated) : lots;
+
+    if (visibleLots.length === 0) {
+      container.innerHTML = `<div class="empty-state">Нет отображаемых лотов. Добавьте игру выше!</div>`;
       return;
     }
 
-    const activeLots = getActiveLots();
     const total = getTotalActiveBank();
-    const maxAmount = activeLots.length > 0 ? Math.max(...activeLots.map(l => l.amount)) : 0;
 
-    lots.forEach((lot, index) => {
+    visibleLots.forEach((lot) => {
       const isEliminated = !!lot.eliminated;
       const chance = (!isEliminated && total > 0) ? ((lot.amount / total) * 100).toFixed(1) : "0.0";
-      const isLeader = !isEliminated && lot.amount === maxAmount && total > 0;
 
-      const card = document.createElement("div");
-      card.className = "lot-card" + (isLeader ? " leader" : "") + (isEliminated ? " eliminated" : "");
+      const row = document.createElement("div");
+      row.className = "lot-row" + (isEliminated ? " eliminated" : "");
 
-      const metaText = isEliminated
-        ? `<span style="color:#ff2a55; font-weight:700;">Выбыл из розыгрыша</span>`
-        : `<span>Шанс сектора: <strong>${chance}%</strong></span>`;
+      const controlsHtml = isEliminated
+        ? `<button class="btn-ghost btn-xs" onclick="toggleEliminated(${lot.id})">Вернуть</button>`
+        : `<span class="lot-amount-text">${formatMoney(lot.amount)}</span>
+           <button class="btn-ghost btn-xs" onclick="addBid(${lot.id}, 100)">+100</button>
+           <button class="btn-ghost btn-xs" onclick="customBid(${lot.id})">+</button>`;
 
-      const actionButtons = isEliminated
-        ? `<button class="btn-ghost btn-sm" onclick="toggleEliminated(${lot.id})">Вернуть</button>
-           <button class="btn-del btn-sm" onclick="deleteLot(${lot.id})" title="Удалить лот">✕</button>`
-        : `<span class="lot-amount">${formatMoney(lot.amount)}</span>
-           <button class="btn-ghost btn-sm" onclick="addBid(${lot.id}, 100)">+100</button>
-           <button class="btn-ghost btn-sm" onclick="addBid(${lot.id}, 500)">+500</button>
-           <button class="btn-ghost btn-sm" onclick="customBid(${lot.id})">+Своя</button>
-           <button class="btn-del btn-sm" onclick="deleteLot(${lot.id})" title="Удалить лот">✕</button>`;
-
-      card.innerHTML = `
-        <div class="lot-rank">${isEliminated ? "💀" : (isLeader ? "👑" : index + 1)}</div>
-        <div class="lot-info">
-          <div class="lot-title-row">
-            <span class="lot-color-dot" style="background:${lot.color}"></span>
-            <span class="lot-name" title="${escapeHtml(lot.name)}">${escapeHtml(lot.name)}</span>
-          </div>
-          <div class="lot-meta">${metaText}</div>
-          <div class="lot-bar-bg">
-            <div class="lot-bar-fill" style="width:${chance}%; background:${lot.color}"></div>
-          </div>
+      row.innerHTML = `
+        <div class="lot-name-wrap">
+          <div class="lot-name" title="${escapeHtml(lot.name)}">${escapeHtml(lot.name)}</div>
+          <div class="lot-quick-bids">${controlsHtml}</div>
         </div>
-        <div class="lot-actions">${actionButtons}</div>
+        <div class="lot-chance-badge" style="background:${lot.color}">
+          ${isEliminated ? "ВЫБЫЛ" : chance + "%"}
+        </div>
+        <button class="btn-del-row" onclick="deleteLot(${lot.id})" title="Удалить лот">✕</button>
       `;
-      container.appendChild(card);
+      container.appendChild(row);
     });
   }
 
@@ -856,6 +1002,12 @@
     div.textContent = text;
     return div.innerHTML;
   }
+
+  // Hide eliminated toggle
+  document.getElementById("hideEliminatedCheck").addEventListener("change", (e) => {
+    hideEliminated = e.target.checked;
+    renderLots();
+  });
 
   // Mode & Duration Controls
   document.querySelectorAll("#modeGroup .seg-btn").forEach(btn => {
@@ -868,10 +1020,20 @@
       if (wheelMode === "elimination") {
         hint.textContent = "Режим на выбывание: выпавший лот вылетает с колеса, пока не останется последний победитель.";
       } else {
-        hint.textContent = "Обычный режим: выпавший на колесе лот сразу становится победителем.";
+        hint.textContent = "Обычный режим: выпавший на колесе лот сразу становится победителем аукциона.";
       }
-      updateSpinButtonText();
     });
+  });
+
+  const durationInput = document.getElementById("durationInput");
+  durationInput.addEventListener("input", () => {
+    const val = parseInt(durationInput.value, 10);
+    if (!isNaN(val) && val >= 1 && val <= 120) {
+      spinDurationSec = val;
+      document.querySelectorAll("#durationGroup .seg-btn").forEach(b => {
+        b.classList.toggle("active", parseInt(b.dataset.sec, 10) === val);
+      });
+    }
   });
 
   document.querySelectorAll("#durationGroup .seg-btn").forEach(btn => {
@@ -880,7 +1042,7 @@
       document.querySelectorAll("#durationGroup .seg-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       spinDurationSec = parseInt(btn.dataset.sec, 10);
-      updateSpinButtonText();
+      durationInput.value = spinDurationSec;
     });
   });
 
@@ -900,12 +1062,11 @@
       existing.amount += amount;
       existing.eliminated = false;
     } else {
-      const color = PALETTE[lots.length % PALETTE.length];
       lots.push({
         id: Date.now() + Math.random(),
         name,
         amount,
-        color,
+        color: getNextDistinctColor(),
         eliminated: false
       });
     }
@@ -1022,10 +1183,38 @@
   const canvas = document.getElementById("wheelCanvas");
   const ctx = canvas.getContext("2d");
 
+  function getLotUnderPointer() {
+    const activeLots = getActiveLots();
+    const total = getTotalActiveBank();
+    if (activeLots.length === 0 || total <= 0) return null;
+
+    const pointerAngle = (Math.PI * 1.5 - (currentRotation % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2);
+    let acc = 0;
+
+    for (const lot of activeLots) {
+      const slice = (lot.amount / total) * Math.PI * 2;
+      if (pointerAngle >= acc && pointerAngle < acc + slice) {
+        return lot;
+      }
+      acc += slice;
+    }
+    return activeLots[0];
+  }
+
+  function updateCurrentPointerBanner() {
+    const banner = document.getElementById("currentSectorBanner");
+    const lot = getLotUnderPointer();
+    if (!lot) {
+      banner.textContent = "Добавьте лоты для старта";
+      return;
+    }
+    banner.innerHTML = `<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${lot.color};"></span> ${escapeHtml(lot.name)}`;
+  }
+
   function drawWheel() {
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
-    const radius = cx - 14;
+    const radius = cx - 16;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -1038,7 +1227,7 @@
       ctx.fillStyle = "#1d0a0e";
       ctx.fill();
       ctx.fillStyle = "#fda4af";
-      ctx.font = "bold 32px sans-serif";
+      ctx.font = "bold 36px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("Нет активных лотов", cx, cy);
@@ -1059,20 +1248,22 @@
       ctx.fill();
 
       ctx.lineWidth = 4;
-      ctx.strokeStyle = "#090304";
+      ctx.strokeStyle = "#ffffff";
       ctx.stroke();
 
-      // Label
-      if (sliceAngle > 0.11) {
+      // Label inside slice
+      if (sliceAngle > 0.08) {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(startAngle + sliceAngle / 2);
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 26px sans-serif";
-        const label = lot.name.length > 22 ? lot.name.slice(0, 21) + "…" : lot.name;
-        ctx.fillText(label, radius - 34, 0);
+        ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+        ctx.shadowBlur = 6;
+        ctx.font = "bold 28px sans-serif";
+        const label = lot.name.length > 24 ? lot.name.slice(0, 23) + "…" : lot.name;
+        ctx.fillText(label, radius - 36, 0);
         ctx.restore();
       }
 
@@ -1084,6 +1275,10 @@
     const activeLots = getActiveLots();
     if (isSpinning || activeLots.length === 0 || getTotalActiveBank() <= 0) return;
 
+    const validSec = Math.max(1, Math.min(120, parseInt(durationInput.value, 10) || spinDurationSec));
+    spinDurationSec = validSec;
+    durationInput.value = validSec;
+
     if (wheelMode === "elimination" && activeLots.length === 1) {
       showModalResult(activeLots[0], true);
       return;
@@ -1093,7 +1288,7 @@
     const spinBtn = document.getElementById("spinBtn");
     spinBtn.disabled = true;
 
-    const minTurns = Math.max(4, Math.round(spinDurationSec * 1.1));
+    const minTurns = Math.max(4, Math.round(spinDurationSec * 1.15));
     const extraSpins = (minTurns + Math.random() * 3) * Math.PI * 2;
     const targetRotation = currentRotation + extraSpins;
     const startRotation = currentRotation;
@@ -1104,19 +1299,19 @@
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
       const remainingSec = Math.max(0, ((duration - elapsed) / 1000)).toFixed(1);
-      spinBtn.textContent = `🌀 Крутится... (${remainingSec}с)`;
+      spinBtn.textContent = `🌀 ${remainingSec}с`;
 
-      // Ease out quartic
       const ease = 1 - Math.pow(1 - progress, 4);
       currentRotation = startRotation + (targetRotation - startRotation) * ease;
       drawWheel();
+      updateCurrentPointerBanner();
 
       if (progress < 1) {
         requestAnimationFrame(animate);
       } else {
         isSpinning = false;
         spinBtn.disabled = false;
-        updateSpinButtonText();
+        spinBtn.textContent = "🎰 Крутить";
         handleWheelStop();
       }
     }
@@ -1125,23 +1320,8 @@
   });
 
   function handleWheelStop() {
-    const activeLots = getActiveLots();
-    const total = getTotalActiveBank();
-    if (activeLots.length === 0 || total <= 0) return;
-
-    const pointerAngle = (Math.PI * 1.5 - (currentRotation % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2);
-
-    let acc = 0;
-    let landed = activeLots[0];
-
-    for (const lot of activeLots) {
-      const slice = (lot.amount / total) * Math.PI * 2;
-      if (pointerAngle >= acc && pointerAngle < acc + slice) {
-        landed = lot;
-        break;
-      }
-      acc += slice;
-    }
+    const landed = getLotUnderPointer();
+    if (!landed) return;
 
     if (wheelMode === "elimination") {
       landed.eliminated = true;
@@ -1177,7 +1357,6 @@
 
     const removeBtn = document.getElementById("removeWinnerBtn");
     removeBtn.style.display = "inline-flex";
-    removeBtn.textContent = "Убрать лот из списка";
 
     document.getElementById("winnerModal").classList.add("active");
   }
@@ -1187,7 +1366,7 @@
     document.getElementById("modalIcon").textContent = "💀";
     document.getElementById("modalLabel").textContent = "Лот выбывает из игры!";
     document.getElementById("winnerTitle").textContent = eliminatedLot.name;
-    document.getElementById("winnerSub").textContent = `Банк выбывшего лота: ${formatMoney(eliminatedLot.amount)}. Осталось в игре: ${remainingCount}`;
+    document.getElementById("winnerSub").textContent = `Банк выбывшего лота: ${formatMoney(eliminatedLot.amount)}. Осталось участников: ${remainingCount}`;
 
     const removeBtn = document.getElementById("removeWinnerBtn");
     removeBtn.style.display = "none";
