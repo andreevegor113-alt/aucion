@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RED LOT — Игровой Аукцион v2</title>
+<style>
+  :root {
+    --bg-dark: #090304;
+    --bg-panel: #140709;
+    --bg-card: #1d0a0e;
+    --bg-card-hover: #290e14;
+    --red-primary: #e11d48;
+    --red-bright: #ff2a55;
+    --red-deep: #881337;
+    --red-glow: rgba(225, 29, 72, 0.35);
+    --gold: #fbbf24;
+    --text-main: #fff1f2;
+    --text-muted: #fda4af;
+    --border: rgba(225, 29, 72, 0.28);
+    --radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #2a080e 0%, var(--bg-dark) 65%);
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+
+  header {
+    background: rgba(20, 7, 9, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--red-bright), var(--red-deep));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 20px;
+    box-shadow: 0 0 20px var(--red-glow);
+  }
+
+  .brand h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .brand span {
+    color: var(--red-bright);
+  }
+
+  .header-stats {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stat-pill strong {
+    color: var(--text-main);
+    font-size: 15px;
+  }
+
+  .container {
+    max-width: 1480px;
+    margin: 28px auto 0;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1fr 520px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 1120px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-size: 17px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title::before {
+    content: "";
+    width: 4px;
+    height: 18px;
+    background: var(--red-bright);
+    border-radius: 4px;
+    box-shadow: 0 0 10px var(--red-bright);
+  }
+
+  /* Add Lot Form */
+  .add-form {
+    display: grid;
+    grid-template-columns: 1fr 140px auto;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .add-form {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  input, select {
+    background: #0d0405;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--red-bright);
+    box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.18);
+  }
+
+  input::placeholder {
+    color: #883344;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 11px 16px;
+    transition: transform 0.12s, background 0.2s, box-shadow 0.2s, border-color 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--red-bright), var(--red-primary));
+    color: #fff;
+    box-shadow: 0 4px 16px var(--red-glow);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #ff476c, var(--red-bright));
+    box-shadow: 0 6px 22px rgba(255, 42, 85, 0.5);
+  }
+
+  .btn-ghost {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--bg-card-hover);
+    color: #fff;
+    border-color: var(--red-primary);
+  }
+
+  .btn-sm {
+    padding: 7px 11px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  /* Lots List */
+  .lots-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .lot-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s, opacity 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lot-card:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(255, 42, 85, 0.55);
+  }
+
+  .lot-card.leader {
+    border-color: var(--gold);
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.1), var(--bg-card) 60%);
+  }
+
+  .lot-card.eliminated {
+    opacity: 0.45;
+    border-style: dashed;
+    background: #100406;
+  }
+
+  .lot-card.eliminated .lot-name {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+
+  .lot-rank {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: #120507;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .lot-card.leader .lot-rank {
+    background: rgba(251, 191, 36, 0.18);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .lot-info {
+    min-width: 0;
+  }
+
+  .lot-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .lot-color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .lot-name {
+    font-weight: 700;
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lot-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .lot-bar-bg {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .lot-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.35s ease;
+  }
+
+  .lot-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .lot-amount {
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    margin-right: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn-del {
+    background: transparent;
+    color: #9f1239;
+    padding: 6px 8px;
+  }
+
+  .btn-del:hover {
+    color: var(--red-bright);
+    background: rgba(225, 29, 72, 0.12);
+  }
+
+  /* Right Column: Timer & Wheel */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .timer-box {
+    text-align: center;
+    padding: 14px;
+    background: radial-gradient(circle at center, rgba(225, 29, 72, 0.16), #0d0405);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+
+  .timer-display {
+    font-size: 44px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 0 24px var(--red-glow);
+    line-height: 1.1;
+  }
+
+  .timer-display.urgent {
+    color: var(--red-bright);
+    animation: pulse 0.9s infinite alternate;
+  }
+
+  @keyframes pulse {
+    from { text-shadow: 0 0 12px var(--red-glow); }
+    to { text-shadow: 0 0 28px rgba(255, 42, 85, 0.9); }
+  }
+
+  .timer-controls {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  /* Wheel Settings Controls */
+  .wheel-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #0e0406;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .setting-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .segmented-group {
+    display: flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .seg-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .seg-btn.active {
+    background: linear-gradient(135deg, var(--red-bright), var(--red-primary));
+    color: #fff;
+    box-shadow: 0 2px 10px var(--red-glow);
+  }
+
+  .mode-hint {
+    font-size: 12px;
+    color: #fda4af;
+    background: rgba(225, 29, 72, 0.1);
+    border-left: 3px solid var(--red-bright);
+    padding: 7px 10px;
+    border-radius: 6px;
+  }
+
+  /* Bigger Roulette Wheel */
+  .wheel-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    aspect-ratio: 1 / 1;
+    margin: 8px auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-top: 30px solid var(--gold);
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+    z-index: 10;
+  }
+
+  canvas#wheelCanvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    box-shadow: 0 0 0 7px #2a0a10, 0 0 42px rgba(225, 29, 72, 0.4);
+  }
+
+  .wheel-center-cap {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ff476c, #881337);
+    border: 3px solid #fff1f2;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+    z-index: 5;
+  }
+
+  .spin-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Result Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 1, 2, 0.85);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 20px;
+  }
+
+  .modal-backdrop.active {
+    display: flex;
+  }
+
+  .modal-card {
+    background: linear-gradient(160deg, #240a10, #110406);
+    border: 2px solid var(--red-bright);
+    box-shadow: 0 0 60px rgba(225, 29, 72, 0.55);
+    border-radius: 20px;
+    max-width: 460px;
+    width: 100%;
+    padding: 32px 24px;
+    text-align: center;
+    animation: popIn 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .winner-crown {
+    font-size: 48px;
+    margin-bottom: 10px;
+  }
+
+  .winner-label {
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .winner-title {
+    font-size: 28px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 10px;
+    word-break: break-word;
+  }
+
+  .winner-sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">🔥</div>
+    <h1>RED <span>LOT</span> AUCTION</h1>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">В игре: <strong id="statActive">0</strong> / <span id="statCount">0</span></div>
+    <div class="stat-pill">Активный банк: <strong id="statTotal">0 ₽</strong></div>
+    <button class="btn-ghost btn-sm" id="restoreEliminatedBtn" style="display:none;">Вернуть выбывших</button>
+    <button class="btn-ghost btn-sm" id="resetDataBtn" title="Сбросить к стандартным лотам">Сброс</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Left: Lots & Bidding -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Лоты аукциона</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-ghost btn-sm" id="sortBtn">Сортировать по ставке</button>
+      </div>
+    </div>
+
+    <form class="add-form" id="addLotForm">
+      <input type="text" id="gameNameInput" placeholder="Название игры (например, Elden Ring)..." required maxlength="60">
+      <input type="number" id="gameBidInput" placeholder="Ставка (₽)" min="1" step="1" required>
+      <button type="submit" class="btn-primary">+ Добавить</button>
+    </form>
+
+    <div class="lots-list" id="lotsList"></div>
+  </section>
+
+  <!-- Right: Timer & Wheel -->
+  <aside class="sidebar">
+    <!-- Roulette -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Колесо аукциона</h2>
+      </div>
+
+      <div class="wheel-settings">
+        <div class="setting-row">
+          <span class="setting-label">Режим колеса:</span>
+          <div class="segmented-group" id="modeGroup">
+            <button type="button" class="seg-btn active" data-mode="normal">Обычный</button>
+            <button type="button" class="seg-btn" data-mode="elimination">На выбывание</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Время прокрута:</span>
+          <div class="segmented-group" id="durationGroup">
+            <button type="button" class="seg-btn" data-sec="3">3с</button>
+            <button type="button" class="seg-btn active" data-sec="5">5с</button>
+            <button type="button" class="seg-btn" data-sec="10">10с</button>
+            <button type="button" class="seg-btn" data-sec="15">15с</button>
+            <button type="button" class="seg-btn" data-sec="25">25с</button>
+          </div>
+        </div>
+
+        <div class="mode-hint" id="modeHint">
+          Обычный режим: выпавший на колесе лот сразу становится победителем.
+        </div>
+      </div>
+
+      <div class="wheel-wrapper">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="880" height="880"></canvas>
+        <div class="wheel-center-cap"></div>
+      </div>
+
+      <div class="spin-controls">
+        <button class="btn-primary" id="spinBtn" style="width:100%; padding:15px; font-size:16px;">
+          🎰 Крутить рулетку (5 сек)
+        </button>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Таймер раунда</h2>
+      </div>
+      <div class="timer-box">
+        <div class="timer-display" id="timerDisplay">05:00</div>
+      </div>
+      <div class="timer-controls">
+        <button class="btn-primary btn-sm" id="timerToggleBtn">Старт</button>
+        <button class="btn-ghost btn-sm" id="timerAddMinBtn">+1 мин</button>
+        <button class="btn-ghost btn-sm" id="timerSubMinBtn">-1 мин</button>
+        <button class="btn-ghost btn-sm" id="timerResetBtn">5:00</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Result Modal -->
+<div class="modal-backdrop" id="winnerModal">
+  <div class="modal-card">
+    <div class="winner-crown" id="modalIcon">🏆</div>
+    <div class="winner-label" id="modalLabel">Победитель аукциона</div>
+    <div class="winner-title" id="winnerTitle">—</div>
+    <div class="winner-sub" id="winnerSub">Банк лота: 0 ₽</div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;" id="modalButtons">
+      <button class="btn-primary" id="closeModalBtn">Отлично!</button>
+      <button class="btn-ghost" id="removeWinnerBtn">Убрать лот из списка</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PALETTE = [
+    "#e11d48", "#be123c", "#f43f5e", "#9f1239",
+    "#fb7185", "#881337", "#dc2626", "#b91c1c",
+    "#ef4444", "#991b1b", "#f97316", "#ea580c"
+  ];
+
+  const DEFAULT_LOTS = [
+    { id: 1, name: "Cyberpunk 2077: Phantom Liberty", amount: 1500, color: PALETTE[0], eliminated: false },
+    { id: 2, name: "Baldur's Gate 3", amount: 1200, color: PALETTE[1], eliminated: false },
+    { id: 3, name: "Resident Evil 4 Remake", amount: 800, color: PALETTE[2], eliminated: false },
+    { id: 4, name: "Hollow Knight", amount: 500, color: PALETTE[3], eliminated: false }
+  ];
+
+  const STORAGE_KEY = "red_lot_auction_v2";
+
+  let lots = loadLots();
+  let wheelMode = "normal"; // "normal" | "elimination"
+  let spinDurationSec = 5;
+  let currentRotation = 0;
+  let isSpinning = false;
+  let lastSelectedId = null;
+
+  // Timer state
+  let timeLeft = 300;
+  let timerInterval = null;
+
+  function loadLots() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed.map(item => ({ eliminated: false, ...item }));
+        }
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_LOTS));
+  }
+
+  function saveLots() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lots));
+    } catch (e) {}
+  }
+
+  function formatMoney(num) {
+    return Number(num).toLocaleString("ru-RU") + " ₽";
+  }
+
+  function getActiveLots() {
+    return lots.filter(l => !l.eliminated);
+  }
+
+  function getTotalActiveBank() {
+    return getActiveLots().reduce((sum, item) => sum + item.amount, 0);
+  }
+
+  function renderAll() {
+    renderLots();
+    drawWheel();
+    updateStats();
+    updateSpinButtonText();
+    saveLots();
+  }
+
+  function updateStats() {
+    const active = getActiveLots();
+    const hasEliminated = lots.some(l => l.eliminated);
+    document.getElementById("statActive").textContent = active.length;
+    document.getElementById("statCount").textContent = lots.length;
+    document.getElementById("statTotal").textContent = formatMoney(getTotalActiveBank());
+    document.getElementById("restoreEliminatedBtn").style.display = hasEliminated ? "inline-flex" : "none";
+  }
+
+  function updateSpinButtonText() {
+    const spinBtn = document.getElementById("spinBtn");
+    if (isSpinning) return;
+    if (wheelMode === "elimination") {
+      spinBtn.textContent = `💀 Крутить на выбывание (${spinDurationSec} сек)`;
+    } else {
+      spinBtn.textContent = `🎰 Крутить рулетку (${spinDurationSec} сек)`;
+    }
+  }
+
+  function renderLots() {
+    const container = document.getElementById("lotsList");
+    container.innerHTML = "";
+
+    if (lots.length === 0) {
+      container.innerHTML = `<div class="empty-state">Список лотов пуст. Добавьте первую игру выше!</div>`;
+      return;
+    }
+
+    const activeLots = getActiveLots();
+    const total = getTotalActiveBank();
+    const maxAmount = activeLots.length > 0 ? Math.max(...activeLots.map(l => l.amount)) : 0;
+
+    lots.forEach((lot, index) => {
+      const isEliminated = !!lot.eliminated;
+      const chance = (!isEliminated && total > 0) ? ((lot.amount / total) * 100).toFixed(1) : "0.0";
+      const isLeader = !isEliminated && lot.amount === maxAmount && total > 0;
+
+      const card = document.createElement("div");
+      card.className = "lot-card" + (isLeader ? " leader" : "") + (isEliminated ? " eliminated" : "");
+
+      const metaText = isEliminated
+        ? `<span style="color:#ff2a55; font-weight:700;">Выбыл из розыгрыша</span>`
+        : `<span>Шанс сектора: <strong>${chance}%</strong></span>`;
+
+      const actionButtons = isEliminated
+        ? `<button class="btn-ghost btn-sm" onclick="toggleEliminated(${lot.id})">Вернуть</button>
+           <button class="btn-del btn-sm" onclick="deleteLot(${lot.id})" title="Удалить лот">✕</button>`
+        : `<span class="lot-amount">${formatMoney(lot.amount)}</span>
+           <button class="btn-ghost btn-sm" onclick="addBid(${lot.id}, 100)">+100</button>
+           <button class="btn-ghost btn-sm" onclick="addBid(${lot.id}, 500)">+500</button>
+           <button class="btn-ghost btn-sm" onclick="customBid(${lot.id})">+Своя</button>
+           <button class="btn-del btn-sm" onclick="deleteLot(${lot.id})" title="Удалить лот">✕</button>`;
+
+      card.innerHTML = `
+        <div class="lot-rank">${isEliminated ? "💀" : (isLeader ? "👑" : index + 1)}</div>
+        <div class="lot-info">
+          <div class="lot-title-row">
+            <span class="lot-color-dot" style="background:${lot.color}"></span>
+            <span class="lot-name" title="${escapeHtml(lot.name)}">${escapeHtml(lot.name)}</span>
+          </div>
+          <div class="lot-meta">${metaText}</div>
+          <div class="lot-bar-bg">
+            <div class="lot-bar-fill" style="width:${chance}%; background:${lot.color}"></div>
+          </div>
+        </div>
+        <div class="lot-actions">${actionButtons}</div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Mode & Duration Controls
+  document.querySelectorAll("#modeGroup .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (isSpinning) return;
+      document.querySelectorAll("#modeGroup .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      wheelMode = btn.dataset.mode;
+      const hint = document.getElementById("modeHint");
+      if (wheelMode === "elimination") {
+        hint.textContent = "Режим на выбывание: выпавший лот вылетает с колеса, пока не останется последний победитель.";
+      } else {
+        hint.textContent = "Обычный режим: выпавший на колесе лот сразу становится победителем.";
+      }
+      updateSpinButtonText();
+    });
+  });
+
+  document.querySelectorAll("#durationGroup .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (isSpinning) return;
+      document.querySelectorAll("#durationGroup .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      spinDurationSec = parseInt(btn.dataset.sec, 10);
+      updateSpinButtonText();
+    });
+  });
+
+  // Lot actions
+  document.getElementById("addLotForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nameInput = document.getElementById("gameNameInput");
+    const bidInput = document.getElementById("gameBidInput");
+
+    const name = nameInput.value.trim();
+    const amount = parseInt(bidInput.value, 10);
+
+    if (!name || isNaN(amount) || amount <= 0) return;
+
+    const existing = lots.find(l => l.name.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      existing.amount += amount;
+      existing.eliminated = false;
+    } else {
+      const color = PALETTE[lots.length % PALETTE.length];
+      lots.push({
+        id: Date.now() + Math.random(),
+        name,
+        amount,
+        color,
+        eliminated: false
+      });
+    }
+
+    nameInput.value = "";
+    bidInput.value = "";
+    renderAll();
+  });
+
+  window.addBid = function(id, delta) {
+    const lot = lots.find(l => l.id === id);
+    if (!lot) return;
+    lot.amount += delta;
+    renderAll();
+  };
+
+  window.customBid = function(id) {
+    const lot = lots.find(l => l.id === id);
+    if (!lot) return;
+    const raw = prompt(`Добавить сумму к лоту «${lot.name}» (₽):`, "250");
+    if (raw === null) return;
+    const val = parseInt(raw, 10);
+    if (!isNaN(val) && val > 0) {
+      lot.amount += val;
+      renderAll();
+    }
+  };
+
+  window.toggleEliminated = function(id) {
+    const lot = lots.find(l => l.id === id);
+    if (!lot) return;
+    lot.eliminated = !lot.eliminated;
+    renderAll();
+  };
+
+  window.deleteLot = function(id) {
+    lots = lots.filter(l => l.id !== id);
+    renderAll();
+  };
+
+  document.getElementById("restoreEliminatedBtn").addEventListener("click", () => {
+    lots.forEach(l => l.eliminated = false);
+    renderAll();
+  });
+
+  document.getElementById("sortBtn").addEventListener("click", () => {
+    lots.sort((a, b) => {
+      if (a.eliminated !== b.eliminated) return a.eliminated ? 1 : -1;
+      return b.amount - a.amount;
+    });
+    renderAll();
+  });
+
+  document.getElementById("resetDataBtn").addEventListener("click", () => {
+    if (confirm("Сбросить список лотов к начальным примерам?")) {
+      lots = JSON.parse(JSON.stringify(DEFAULT_LOTS));
+      renderAll();
+    }
+  });
+
+  // Timer Logic
+  function updateTimerDisplay() {
+    const mins = Math.floor(timeLeft / 60);
+    const secs = timeLeft % 60;
+    const el = document.getElementById("timerDisplay");
+    el.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    if (timeLeft <= 15 && timeLeft > 0) {
+      el.classList.add("urgent");
+    } else {
+      el.classList.remove("urgent");
+    }
+  }
+
+  document.getElementById("timerToggleBtn").addEventListener("click", function() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      this.textContent = "Старт";
+    } else {
+      if (timeLeft <= 0) timeLeft = 300;
+      this.textContent = "Пауза";
+      timerInterval = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          document.getElementById("timerToggleBtn").textContent = "Старт";
+        }
+      }, 1000);
+    }
+  });
+
+  document.getElementById("timerAddMinBtn").addEventListener("click", () => {
+    timeLeft += 60;
+    updateTimerDisplay();
+  });
+
+  document.getElementById("timerSubMinBtn").addEventListener("click", () => {
+    timeLeft = Math.max(0, timeLeft - 60);
+    updateTimerDisplay();
+  });
+
+  document.getElementById("timerResetBtn").addEventListener("click", () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    document.getElementById("timerToggleBtn").textContent = "Старт";
+    timeLeft = 300;
+    updateTimerDisplay();
+  });
+
+  // Wheel Drawing & Spinning
+  const canvas = document.getElementById("wheelCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function drawWheel() {
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const radius = cx - 14;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const activeLots = getActiveLots();
+    const total = getTotalActiveBank();
+
+    if (activeLots.length === 0 || total <= 0) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#1d0a0e";
+      ctx.fill();
+      ctx.fillStyle = "#fda4af";
+      ctx.font = "bold 32px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Нет активных лотов", cx, cy);
+      return;
+    }
+
+    let startAngle = currentRotation;
+
+    activeLots.forEach((lot) => {
+      const sliceAngle = (lot.amount / total) * Math.PI * 2;
+      const endAngle = startAngle + sliceAngle;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, startAngle, endAngle);
+      ctx.closePath();
+      ctx.fillStyle = lot.color;
+      ctx.fill();
+
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#090304";
+      ctx.stroke();
+
+      // Label
+      if (sliceAngle > 0.11) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + sliceAngle / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 26px sans-serif";
+        const label = lot.name.length > 22 ? lot.name.slice(0, 21) + "…" : lot.name;
+        ctx.fillText(label, radius - 34, 0);
+        ctx.restore();
+      }
+
+      startAngle = endAngle;
+    });
+  }
+
+  document.getElementById("spinBtn").addEventListener("click", () => {
+    const activeLots = getActiveLots();
+    if (isSpinning || activeLots.length === 0 || getTotalActiveBank() <= 0) return;
+
+    if (wheelMode === "elimination" && activeLots.length === 1) {
+      showModalResult(activeLots[0], true);
+      return;
+    }
+
+    isSpinning = true;
+    const spinBtn = document.getElementById("spinBtn");
+    spinBtn.disabled = true;
+
+    const minTurns = Math.max(4, Math.round(spinDurationSec * 1.1));
+    const extraSpins = (minTurns + Math.random() * 3) * Math.PI * 2;
+    const targetRotation = currentRotation + extraSpins;
+    const startRotation = currentRotation;
+    const duration = spinDurationSec * 1000;
+    const startTime = performance.now();
+
+    function animate(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const remainingSec = Math.max(0, ((duration - elapsed) / 1000)).toFixed(1);
+      spinBtn.textContent = `🌀 Крутится... (${remainingSec}с)`;
+
+      // Ease out quartic
+      const ease = 1 - Math.pow(1 - progress, 4);
+      currentRotation = startRotation + (targetRotation - startRotation) * ease;
+      drawWheel();
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        isSpinning = false;
+        spinBtn.disabled = false;
+        updateSpinButtonText();
+        handleWheelStop();
+      }
+    }
+
+    requestAnimationFrame(animate);
+  });
+
+  function handleWheelStop() {
+    const activeLots = getActiveLots();
+    const total = getTotalActiveBank();
+    if (activeLots.length === 0 || total <= 0) return;
+
+    const pointerAngle = (Math.PI * 1.5 - (currentRotation % (Math.PI * 2)) + Math.PI * 4) % (Math.PI * 2);
+
+    let acc = 0;
+    let landed = activeLots[0];
+
+    for (const lot of activeLots) {
+      const slice = (lot.amount / total) * Math.PI * 2;
+      if (pointerAngle >= acc && pointerAngle < acc + slice) {
+        landed = lot;
+        break;
+      }
+      acc += slice;
+    }
+
+    if (wheelMode === "elimination") {
+      landed.eliminated = true;
+      renderAll();
+
+      const remaining = getActiveLots();
+      if (remaining.length === 1) {
+        showModalResult(remaining[0], true, landed.name);
+      } else {
+        showEliminatedModal(landed, remaining.length);
+      }
+    } else {
+      showModalResult(landed, false);
+    }
+  }
+
+  function showModalResult(winner, isFinalEliminationWinner, lastDroppedName = null) {
+    lastSelectedId = winner.id;
+    const total = getTotalActiveBank();
+    const chance = total > 0 ? ((winner.amount / total) * 100).toFixed(1) : "100.0";
+
+    document.getElementById("modalIcon").textContent = "🏆";
+    document.getElementById("modalLabel").textContent = isFinalEliminationWinner
+      ? "Последний выживший победитель!"
+      : "Победитель аукциона";
+    document.getElementById("winnerTitle").textContent = winner.name;
+
+    let subText = `Банк лота: ${formatMoney(winner.amount)} (шанс ${chance}%)`;
+    if (isFinalEliminationWinner && lastDroppedName) {
+      subText = `Последним выбыл лот «${lastDroppedName}». Банк победителя: ${formatMoney(winner.amount)}`;
+    }
+    document.getElementById("winnerSub").textContent = subText;
+
+    const removeBtn = document.getElementById("removeWinnerBtn");
+    removeBtn.style.display = "inline-flex";
+    removeBtn.textContent = "Убрать лот из списка";
+
+    document.getElementById("winnerModal").classList.add("active");
+  }
+
+  function showEliminatedModal(eliminatedLot, remainingCount) {
+    lastSelectedId = eliminatedLot.id;
+    document.getElementById("modalIcon").textContent = "💀";
+    document.getElementById("modalLabel").textContent = "Лот выбывает из игры!";
+    document.getElementById("winnerTitle").textContent = eliminatedLot.name;
+    document.getElementById("winnerSub").textContent = `Банк выбывшего лота: ${formatMoney(eliminatedLot.amount)}. Осталось в игре: ${remainingCount}`;
+
+    const removeBtn = document.getElementById("removeWinnerBtn");
+    removeBtn.style.display = "none";
+
+    document.getElementById("winnerModal").classList.add("active");
+  }
+
+  document.getElementById("closeModalBtn").addEventListener("click", () => {
+    document.getElementById("winnerModal").classList.remove("active");
+  });
+
+  document.getElementById("removeWinnerBtn").addEventListener("click", () => {
+    if (lastSelectedId !== null) {
+      lots = lots.filter(l => l.id !== lastSelectedId);
+      lastSelectedId = null;
+      renderAll();
+    }
+    document.getElementById("winnerModal").classList.remove("active");
+  });
+
+  // Init
+  updateTimerDisplay();
+  renderAll();
+</script>
+</body>
+</html>
