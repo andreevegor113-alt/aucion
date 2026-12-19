@@ -73,7 +73,7 @@
     .header-stats {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       flex-wrap: wrap;
       font-size: 0.9rem;
     }
@@ -121,10 +121,22 @@
       border-color: var(--red-hover);
     }
 
+    .btn-restore-highlight {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .btn-restore-highlight:hover:not(:disabled) {
+      background: rgba(34, 197, 94, 0.24);
+      border-color: #22c55e;
+      color: #fff;
+    }
+
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 330px minmax(0, 1fr) 310px;
+      grid-template-columns: 340px minmax(0, 1fr) 310px;
       gap: 16px;
       padding: 16px 20px;
       align-items: stretch;
@@ -186,6 +198,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-size: 0.78rem;
       color: var(--text-muted);
       margin-bottom: 10px;
@@ -200,12 +213,30 @@
       cursor: pointer;
     }
 
+    .elim-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: #bbf7d0;
+    }
+
+    .elim-bar.visible {
+      display: flex;
+    }
+
     .lot-list {
       display: flex;
       flex-direction: column;
       gap: 7px;
       flex: 1;
-      max-height: calc(100vh - 260px);
+      max-height: calc(100vh - 290px);
       min-height: 300px;
       overflow-y: auto;
       padding-right: 4px;
@@ -232,8 +263,9 @@
     }
 
     .lot-item.eliminated {
-      opacity: 0.55;
+      opacity: 0.78;
       background: #130f12;
+      border-color: #2f2026;
     }
 
     .lot-item.eliminated .lot-title {
@@ -274,6 +306,7 @@
       gap: 6px;
       font-size: 0.78rem;
       color: var(--text-muted);
+      flex-wrap: wrap;
     }
 
     .lot-amount {
@@ -286,14 +319,28 @@
       border: 1px solid #382a32;
       color: var(--text-main);
       border-radius: 5px;
-      padding: 2px 6px;
+      padding: 3px 7px;
       font-size: 0.72rem;
       cursor: pointer;
       font-weight: 600;
+      transition: 0.15s ease;
     }
 
     .mini-btn:hover {
       background: #35282f;
+    }
+
+    .mini-btn.restore-btn {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    .mini-btn.restore-btn:hover {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: #07130b;
     }
 
     .lot-right {
@@ -348,7 +395,7 @@
       color: var(--text-muted);
     }
 
-    /* Center Wheel Stage — максимально крупное колесо до краёв панелей */
+    /* Center Wheel Stage */
     .wheel-stage {
       display: flex;
       flex-direction: column;
@@ -378,7 +425,6 @@
 
     .wheel-wrapper {
       position: relative;
-      /* Заполняет почти всю ширину центральной колонки до краёв соседних панелей и высоту экрана */
       width: min(100%, calc(100vh - 145px), 900px);
       aspect-ratio: 1 / 1;
       display: flex;
@@ -607,6 +653,16 @@
       margin-bottom: 20px;
       line-height: 1.45;
     }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+      padding: 11px;
+    }
   </style>
 </head>
 <body>
@@ -643,6 +699,12 @@
           <span>Скрыть выбывшие лоты</span>
         </label>
         <span>Выбыло: <strong id="eliminatedCount">0</strong></span>
+      </div>
+
+      <!-- Панель быстрого возврата выбывших -->
+      <div class="elim-bar" id="elimBar">
+        <span>Выбывших игр: <strong id="elimBarCount">0</strong></span>
+        <button type="button" class="mini-btn restore-btn" id="restorePanelBtn">↩ Вернуть все</button>
       </div>
 
       <div class="lot-list" id="lotList"></div>
@@ -719,7 +781,10 @@
       <div class="modal-tag" id="modalTag">РЕЗУЛЬТАТ ПРОКРУТА</div>
       <div class="modal-title" id="modalTitle">Название игры</div>
       <div class="modal-sub" id="modalSub">Описание</div>
-      <button class="btn btn-red" id="modalCloseBtn" style="width:100%;padding:11px;">Продолжить</button>
+      <div class="modal-actions">
+        <button class="btn btn-restore-highlight" id="modalUndoBtn" style="display:none;">↩ Вернуть игру</button>
+        <button class="btn btn-red" id="modalCloseBtn">Продолжить</button>
+      </div>
     </div>
   </div>
 
@@ -739,12 +804,13 @@
       { id: 6, name: "Disco Elysium", bid: 350, eliminated: false, color: PALETTE[5] }
     ];
 
-    let lots = JSON.parse(localStorage.getItem("red_lot_auction_v5")) || structuredClone(DEFAULT_LOTS);
+    let lots = JSON.parse(localStorage.getItem("red_lot_auction_v6")) || structuredClone(DEFAULT_LOTS);
     let mode = "elimination";
     let sortDesc = true;
     let hideEliminated = false;
     let currentRotation = 0;
     let isSpinning = false;
+    let lastEliminatedId = null;
 
     let timerSeconds = 300;
     let timerInterval = null;
@@ -753,11 +819,19 @@
     const ctx = canvas.getContext("2d");
 
     function saveLots() {
-      localStorage.setItem("red_lot_auction_v5", JSON.stringify(lots));
+      localStorage.setItem("red_lot_auction_v6", JSON.stringify(lots));
     }
 
     function formatRub(num) {
       return Math.round(num).toLocaleString("ru-RU") + " ₽";
+    }
+
+    function restoreAllEliminated() {
+      if (isSpinning) return;
+      lots.forEach(l => (l.eliminated = false));
+      lastEliminatedId = null;
+      saveLots();
+      renderAll();
     }
 
     function getActiveLotsWithWeights() {
@@ -811,9 +885,23 @@
       document.getElementById("footerParticipants").textContent = activeWeighted.length;
       document.getElementById("footerBank").textContent = formatRub(totalActiveBank);
 
-      const displayLots = [...lots].sort((a, b) =>
-        sortDesc ? b.bid - a.bid : a.bid - b.bid
-      );
+      // Кнопка в шапке и плашка в левой панели
+      const restoreHeaderBtn = document.getElementById("restoreAllBtn");
+      restoreHeaderBtn.disabled = eliminatedCount === 0;
+      restoreHeaderBtn.textContent = eliminatedCount > 0
+        ? `Вернуть выбывших (${eliminatedCount})`
+        : "Вернуть выбывших";
+      restoreHeaderBtn.classList.toggle("btn-restore-highlight", eliminatedCount > 0);
+
+      const elimBar = document.getElementById("elimBar");
+      document.getElementById("elimBarCount").textContent = eliminatedCount;
+      elimBar.classList.toggle("visible", eliminatedCount > 0);
+
+      // Сначала активные по ставке, затем выбывшие (чтобы выбывшие всегда были видны и легко возвращались)
+      const displayLots = [...lots].sort((a, b) => {
+        if (a.eliminated !== b.eliminated) return a.eliminated ? 1 : -1;
+        return sortDesc ? b.bid - a.bid : a.bid - b.bid;
+      });
 
       const listEl = document.getElementById("lotList");
       listEl.innerHTML = "";
@@ -836,10 +924,11 @@
             <div class="lot-meta">
               ${
                 lot.eliminated
-                  ? `<button class="mini-btn" data-action="restore" data-id="${lot.id}">Вернуть</button>`
+                  ? `<span class="lot-amount">${formatRub(lot.bid)}</span>
+                     <button type="button" class="mini-btn restore-btn" data-action="restore" data-id="${lot.id}">↩ Вернуть в колесо</button>`
                   : `<span class="lot-amount">${formatRub(lot.bid)}</span>
-                     <button class="mini-btn" data-action="add100" data-id="${lot.id}">+100</button>
-                     <button class="mini-btn" data-action="add500" data-id="${lot.id}">+500</button>`
+                     <button type="button" class="mini-btn" data-action="add100" data-id="${lot.id}">+100</button>
+                     <button type="button" class="mini-btn" data-action="add500" data-id="${lot.id}">+500</button>`
               }
             </div>
           </div>
@@ -851,7 +940,7 @@
                     mode === "elimination" ? "Шанс выбыть в этом раунде" : "Шанс победить"
                   }">${chanceText}</span>`
             }
-            <button class="del-btn" data-action="delete" data-id="${lot.id}" title="Удалить лот">✕</button>
+            <button type="button" class="del-btn" data-action="delete" data-id="${lot.id}" title="Удалить лот">✕</button>
           </div>
         `;
         listEl.appendChild(row);
@@ -981,7 +1070,8 @@
         showModal(
           "ПОБЕДИТЕЛЬ АУКЦИОНА",
           activeWeighted[0].name,
-          `Последний оставшийся лот со ставкой ${formatRub(activeWeighted[0].bid)}!`
+          `Последний оставшийся лот со ставкой ${formatRub(activeWeighted[0].bid)}!`,
+          false
         );
         return;
       }
@@ -1029,7 +1119,10 @@
 
       if (mode === "elimination") {
         const targetLot = lots.find(l => l.id === landed.id);
-        if (targetLot) targetLot.eliminated = true;
+        if (targetLot) {
+          targetLot.eliminated = true;
+          lastEliminatedId = targetLot.id;
+        }
         saveLots();
         renderAll();
 
@@ -1038,28 +1131,34 @@
           showModal(
             "🏆 АБСОЛЮТНЫЙ ПОБЕДИТЕЛЬ!",
             remaining[0].name,
-            `Лот «${landed.name}» выбыл последним (шанс выбытия был ${landed.percent.toFixed(1)}%). Победитель аукциона — «${remaining[0].name}» (${formatRub(remaining[0].bid)})!`
+            `Лот «${landed.name}» выбыл последним (шанс выбытия был ${landed.percent.toFixed(1)}%). Победитель аукциона — «${remaining[0].name}» (${formatRub(remaining[0].bid)})!`,
+            true
           );
         } else {
           showModal(
             "❌ ЛОТ ВЫБЫВАЕТ",
             landed.name,
-            `Ставка: ${formatRub(landed.bid)} (шанс выбытия в раунде был ${landed.percent.toFixed(1)}%). Осталось участников: ${remaining.length}.`
+            `Ставка: ${formatRub(landed.bid)} (шанс выбытия в раунде был ${landed.percent.toFixed(1)}%). Осталось участников: ${remaining.length}.`,
+            true
           );
         }
       } else {
+        lastEliminatedId = null;
         showModal(
           "🏆 ПОБЕДИТЕЛЬ РОЗЫГРЫША",
           landed.name,
-          `Выпал лот со ставкой ${formatRub(landed.bid)} (шанс победы составлял ${landed.percent.toFixed(1)}%).`
+          `Выпал лот со ставкой ${formatRub(landed.bid)} (шанс победы составлял ${landed.percent.toFixed(1)}%).`,
+          false
         );
       }
     }
 
-    function showModal(tag, title, sub) {
+    function showModal(tag, title, sub, allowUndo) {
       document.getElementById("modalTag").textContent = tag;
       document.getElementById("modalTitle").textContent = title;
       document.getElementById("modalSub").textContent = sub;
+      const undoBtn = document.getElementById("modalUndoBtn");
+      undoBtn.style.display = allowUndo && lastEliminatedId !== null ? "block" : "none";
       document.getElementById("resultModal").classList.add("open");
     }
 
@@ -1098,8 +1197,14 @@
 
       if (action === "add100") lot.bid += 100;
       if (action === "add500") lot.bid += 500;
-      if (action === "restore") lot.eliminated = false;
-      if (action === "delete") lots = lots.filter(l => l.id !== id);
+      if (action === "restore") {
+        lot.eliminated = false;
+        if (lastEliminatedId === lot.id) lastEliminatedId = null;
+      }
+      if (action === "delete") {
+        lots = lots.filter(l => l.id !== id);
+        if (lastEliminatedId === id) lastEliminatedId = null;
+      }
 
       saveLots();
       renderAll();
@@ -1116,16 +1221,13 @@
       renderAll();
     });
 
-    document.getElementById("restoreAllBtn").addEventListener("click", () => {
-      if (isSpinning) return;
-      lots.forEach(l => (l.eliminated = false));
-      saveLots();
-      renderAll();
-    });
+    document.getElementById("restoreAllBtn").addEventListener("click", restoreAllEliminated);
+    document.getElementById("restorePanelBtn").addEventListener("click", restoreAllEliminated);
 
     document.getElementById("resetBtn").addEventListener("click", () => {
       if (isSpinning) return;
       lots = structuredClone(DEFAULT_LOTS);
+      lastEliminatedId = null;
       currentRotation = 0;
       saveLots();
       renderAll();
@@ -1155,6 +1257,17 @@
       document.getElementById("modeElimBtn").classList.add("active");
       document.getElementById("modeNormalBtn").classList.remove("active");
       renderAll();
+    });
+
+    document.getElementById("modalUndoBtn").addEventListener("click", () => {
+      if (lastEliminatedId !== null) {
+        const lot = lots.find(l => l.id === lastEliminatedId);
+        if (lot) lot.eliminated = false;
+        lastEliminatedId = null;
+        saveLots();
+        renderAll();
+      }
+      document.getElementById("resultModal").classList.remove("open");
     });
 
     document.getElementById("modalCloseBtn").addEventListener("click", () => {
