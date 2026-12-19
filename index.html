@@ -73,7 +73,7 @@
     .header-stats {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
       font-size: 0.9rem;
     }
@@ -133,16 +133,27 @@
       color: #fff;
     }
 
+    .sound-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sound-toggle.muted {
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 340px minmax(0, 1fr) 310px;
+      grid-template-columns: 365px minmax(0, 1fr) 310px;
       gap: 16px;
       padding: 16px 20px;
       align-items: stretch;
     }
 
-    @media (max-width: 1180px) {
+    @media (max-width: 1200px) {
       main {
         grid-template-columns: 1fr;
       }
@@ -173,7 +184,7 @@
 
     .add-form {
       display: grid;
-      grid-template-columns: 1fr 86px 36px;
+      grid-template-columns: 1fr 90px 36px;
       gap: 7px;
       margin-bottom: 10px;
     }
@@ -234,7 +245,7 @@
     .lot-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       flex: 1;
       max-height: calc(100vh - 290px);
       min-height: 300px;
@@ -282,7 +293,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .color-dot {
@@ -303,15 +314,16 @@
     .lot-meta {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       font-size: 0.78rem;
       color: var(--text-muted);
       flex-wrap: wrap;
     }
 
     .lot-amount {
-      color: #d6c8cf;
-      font-weight: 600;
+      color: #f3e8ee;
+      font-weight: 700;
+      margin-right: 2px;
     }
 
     .mini-btn {
@@ -319,7 +331,7 @@
       border: 1px solid #382a32;
       color: var(--text-main);
       border-radius: 5px;
-      padding: 3px 7px;
+      padding: 3px 6px;
       font-size: 0.72rem;
       cursor: pointer;
       font-weight: 600;
@@ -341,6 +353,43 @@
       background: #22c55e;
       border-color: #22c55e;
       color: #07130b;
+    }
+
+    .custom-add-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .custom-bid-input {
+      width: 64px !important;
+      padding: 2px 5px !important;
+      font-size: 0.74rem !important;
+      border-radius: 5px !important;
+      background: #140f12 !important;
+      border: 1px solid #3a2b33 !important;
+      color: var(--text-main) !important;
+      height: 23px;
+    }
+
+    .custom-bid-input::-webkit-outer-spin-button,
+    .custom-bid-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .custom-add-btn {
+      background: rgba(229, 37, 56, 0.22);
+      border-color: rgba(229, 37, 56, 0.55);
+      color: #ff8a96;
+      padding: 2px 6px;
+      height: 23px;
+    }
+
+    .custom-add-btn:hover {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
     }
 
     .lot-right {
@@ -432,7 +481,7 @@
       justify-content: center;
     }
 
-    @media (max-width: 1180px) {
+    @media (max-width: 1200px) {
       .wheel-wrapper {
         width: min(92vw, 680px);
       }
@@ -450,6 +499,11 @@
       border-top: 32px solid var(--red);
       filter: drop-shadow(0 4px 12px rgba(229, 37, 56, 0.85));
       z-index: 10;
+      transition: transform 0.06s ease-out;
+    }
+
+    .pointer-arrow.tick {
+      transform: translateX(-50%) rotate(-12deg);
     }
 
     canvas#wheelCanvas {
@@ -588,6 +642,25 @@
       color: #ff6b7a;
     }
 
+    /* Volume slider */
+    .volume-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .volume-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--red);
+      cursor: pointer;
+    }
+
     /* Timer */
     .timer-display {
       font-size: 2.6rem;
@@ -674,6 +747,7 @@
     <div class="header-stats">
       <span class="stat-pill">В колесе: <strong id="inWheelCount">0</strong> / <strong id="totalCount">0</strong></span>
       <span class="stat-pill">Активный банк: <strong id="activeBank">0 ₽</strong></span>
+      <button class="btn sound-toggle" id="soundToggleBtn" title="Включить или выключить звуки">🔊 Звук: ВКЛ</button>
       <button class="btn" id="restoreAllBtn">Вернуть выбывших</button>
       <button class="btn" id="resetBtn">Сброс</button>
     </div>
@@ -701,7 +775,6 @@
         <span>Выбыло: <strong id="eliminatedCount">0</strong></span>
       </div>
 
-      <!-- Панель быстрого возврата выбывших -->
       <div class="elim-bar" id="elimBar">
         <span>Выбывших игр: <strong id="elimBarCount">0</strong></span>
         <button type="button" class="mini-btn restore-btn" id="restorePanelBtn">↩ Вернуть все</button>
@@ -721,7 +794,7 @@
         <span>Добавьте лоты для старта</span>
       </div>
       <div class="wheel-wrapper">
-        <div class="pointer-arrow"></div>
+        <div class="pointer-arrow" id="pointerArrow"></div>
         <canvas id="wheelCanvas" width="1000" height="1000"></canvas>
         <div class="wheel-hub">🔥</div>
       </div>
@@ -759,6 +832,12 @@
           <button type="button" class="mode-btn active" id="modeElimBtn">Выбывание</button>
         </div>
         <div class="mode-desc" id="modeDesc"></div>
+
+        <div class="volume-row">
+          <span>Громкость эффектов</span>
+          <input type="range" id="volumeSlider" min="0" max="100" value="65" />
+          <span id="volumeVal">65%</span>
+        </div>
       </div>
 
       <div class="panel">
@@ -789,6 +868,94 @@
   </div>
 
   <script>
+    /* ================= WEB AUDIO SOUND ENGINE ================= */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.enabled = JSON.parse(localStorage.getItem("red_lot_sound_enabled") ?? "true");
+        this.volume = Number(localStorage.getItem("red_lot_sound_volume") ?? 65) / 100;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, gainVal = 0.25, delay = 0, freqEnd = null) {
+        if (!this.enabled || this.volume <= 0) return;
+        try {
+          this.ensureContext();
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (freqEnd !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+          }
+
+          const finalGain = Math.max(0.0001, gainVal * this.volume);
+          gain.gain.setValueAtTime(finalGain, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      }
+
+      // Щелчок при пересечении сектора на колесе
+      tick(speedRatio = 1) {
+        const pitch = 520 + Math.min(340, speedRatio * 260);
+        this.playTone(pitch, "triangle", 0.045, 0.22, 0, 180);
+      }
+
+      // Звук монетки при добавлении ставки
+      coin() {
+        this.playTone(987.77, "sine", 0.09, 0.2, 0);
+        this.playTone(1318.51, "sine", 0.18, 0.22, 0.075);
+      }
+
+      // Звук возврата игры в колесо
+      restore() {
+        this.playTone(392.0, "triangle", 0.1, 0.2, 0);
+        this.playTone(523.25, "triangle", 0.12, 0.22, 0.08);
+        this.playTone(659.25, "triangle", 0.18, 0.24, 0.16);
+      }
+
+      // Звук выбывания лота
+      eliminate() {
+        this.playTone(320, "sawtooth", 0.18, 0.22, 0, 190);
+        this.playTone(210, "sawtooth", 0.28, 0.24, 0.15, 95);
+      }
+
+      // Фанфары победителя
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          this.playTone(n, "triangle", idx === 3 ? 0.45 : 0.14, 0.28, idx * 0.1);
+        });
+      }
+
+      // Сигнал окончания таймера
+      timerAlarm() {
+        for (let i = 0; i < 3; i++) {
+          this.playTone(880, "sine", 0.16, 0.28, i * 0.24);
+        }
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    /* ================= AUCTION STATE ================= */
     const PALETTE = [
       "#3b82f6", "#ec4899", "#10b981", "#f59e0b", "#8b5cf6",
       "#06b6d4", "#f97316", "#84cc16", "#6366f1", "#14b8a6",
@@ -804,13 +971,14 @@
       { id: 6, name: "Disco Elysium", bid: 350, eliminated: false, color: PALETTE[5] }
     ];
 
-    let lots = JSON.parse(localStorage.getItem("red_lot_auction_v6")) || structuredClone(DEFAULT_LOTS);
+    let lots = JSON.parse(localStorage.getItem("red_lot_auction_v7")) || structuredClone(DEFAULT_LOTS);
     let mode = "elimination";
     let sortDesc = true;
     let hideEliminated = false;
     let currentRotation = 0;
     let isSpinning = false;
     let lastEliminatedId = null;
+    let lastSectorIdUnderPointer = null;
 
     let timerSeconds = 300;
     let timerInterval = null;
@@ -819,17 +987,28 @@
     const ctx = canvas.getContext("2d");
 
     function saveLots() {
-      localStorage.setItem("red_lot_auction_v6", JSON.stringify(lots));
+      localStorage.setItem("red_lot_auction_v7", JSON.stringify(lots));
     }
 
     function formatRub(num) {
       return Math.round(num).toLocaleString("ru-RU") + " ₽";
     }
 
+    function updateSoundUI() {
+      const btn = document.getElementById("soundToggleBtn");
+      btn.textContent = sfx.enabled ? "🔊 Звук: ВКЛ" : "🔇 Звук: ВЫКЛ";
+      btn.classList.toggle("muted", !sfx.enabled);
+      const pct = Math.round(sfx.volume * 100);
+      document.getElementById("volumeSlider").value = pct;
+      document.getElementById("volumeVal").textContent = pct + "%";
+    }
+
     function restoreAllEliminated() {
       if (isSpinning) return;
+      const hadEliminated = lots.some(l => l.eliminated);
       lots.forEach(l => (l.eliminated = false));
       lastEliminatedId = null;
+      if (hadEliminated) sfx.restore();
       saveLots();
       renderAll();
     }
@@ -885,7 +1064,6 @@
       document.getElementById("footerParticipants").textContent = activeWeighted.length;
       document.getElementById("footerBank").textContent = formatRub(totalActiveBank);
 
-      // Кнопка в шапке и плашка в левой панели
       const restoreHeaderBtn = document.getElementById("restoreAllBtn");
       restoreHeaderBtn.disabled = eliminatedCount === 0;
       restoreHeaderBtn.textContent = eliminatedCount > 0
@@ -897,7 +1075,6 @@
       document.getElementById("elimBarCount").textContent = eliminatedCount;
       elimBar.classList.toggle("visible", eliminatedCount > 0);
 
-      // Сначала активные по ставке, затем выбывшие (чтобы выбывшие всегда были видны и легко возвращались)
       const displayLots = [...lots].sort((a, b) => {
         if (a.eliminated !== b.eliminated) return a.eliminated ? 1 : -1;
         return sortDesc ? b.bid - a.bid : a.bid - b.bid;
@@ -928,7 +1105,11 @@
                      <button type="button" class="mini-btn restore-btn" data-action="restore" data-id="${lot.id}">↩ Вернуть в колесо</button>`
                   : `<span class="lot-amount">${formatRub(lot.bid)}</span>
                      <button type="button" class="mini-btn" data-action="add100" data-id="${lot.id}">+100</button>
-                     <button type="button" class="mini-btn" data-action="add500" data-id="${lot.id}">+500</button>`
+                     <button type="button" class="mini-btn" data-action="add500" data-id="${lot.id}">+500</button>
+                     <span class="custom-add-wrap">
+                       <input type="number" class="custom-bid-input" data-input-id="${lot.id}" placeholder="+сумма" step="1" title="Введите сумму (можно с минусом, чтобы убавить)" />
+                       <button type="button" class="mini-btn custom-add-btn" data-action="addCustom" data-id="${lot.id}" title="Добавить указанную сумму">+</button>
+                     </span>`
               }
             </div>
           </div>
@@ -948,7 +1129,7 @@
 
       updateModeDescription();
       drawWheel(activeWeighted);
-      updatePointerLabel(activeWeighted);
+      updatePointerLabel(activeWeighted, false);
     }
 
     function escapeHtml(str) {
@@ -1042,13 +1223,28 @@
       return activeWeighted[activeWeighted.length - 1];
     }
 
-    function updatePointerLabel(activeWeighted) {
+    function triggerPointerTick(speedRatio) {
+      sfx.tick(speedRatio);
+      const arrow = document.getElementById("pointerArrow");
+      arrow.classList.add("tick");
+      clearTimeout(arrow._tickTimeout);
+      arrow._tickTimeout = setTimeout(() => arrow.classList.remove("tick"), 65);
+    }
+
+    function updatePointerLabel(activeWeighted, emitSound = false, speedRatio = 1) {
       const labelEl = document.getElementById("pointerLabel");
       const current = getSectorAtPointer(activeWeighted);
       if (!current) {
+        lastSectorIdUnderPointer = null;
         labelEl.innerHTML = `<span>Добавьте лоты для старта</span>`;
         return;
       }
+
+      if (emitSound && lastSectorIdUnderPointer !== null && lastSectorIdUnderPointer !== current.id) {
+        triggerPointerTick(speedRatio);
+      }
+      lastSectorIdUnderPointer = current.id;
+
       const chanceLabel =
         mode === "elimination"
           ? `шанс выбыть: ${current.percent.toFixed(1)}%`
@@ -1067,6 +1263,7 @@
       if (activeWeighted.length === 0) return;
 
       if (mode === "elimination" && activeWeighted.length === 1) {
+        sfx.win();
         showModal(
           "ПОБЕДИТЕЛЬ АУКЦИОНА",
           activeWeighted[0].name,
@@ -1076,6 +1273,7 @@
         return;
       }
 
+      sfx.ensureContext();
       isSpinning = true;
       document.getElementById("spinBtn").disabled = true;
 
@@ -1096,10 +1294,11 @@
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / durationMs);
         const eased = easeOutCubic(progress);
+        const speedRatio = Math.pow(1 - progress, 2);
 
         currentRotation = startRot + (targetRot - startRot) * eased;
         drawWheel(activeWeighted);
-        updatePointerLabel(activeWeighted);
+        updatePointerLabel(activeWeighted, true, speedRatio);
 
         if (progress < 1) {
           requestAnimationFrame(animate);
@@ -1128,6 +1327,7 @@
 
         const remaining = lots.filter(l => !l.eliminated);
         if (remaining.length === 1) {
+          sfx.win();
           showModal(
             "🏆 АБСОЛЮТНЫЙ ПОБЕДИТЕЛЬ!",
             remaining[0].name,
@@ -1135,6 +1335,7 @@
             true
           );
         } else {
+          sfx.eliminate();
           showModal(
             "❌ ЛОТ ВЫБЫВАЕТ",
             landed.name,
@@ -1143,6 +1344,7 @@
           );
         }
       } else {
+        sfx.win();
         lastEliminatedId = null;
         showModal(
           "🏆 ПОБЕДИТЕЛЬ РОЗЫГРЫША",
@@ -1162,6 +1364,23 @@
       document.getElementById("resultModal").classList.add("open");
     }
 
+    function applyCustomBid(lotId) {
+      if (isSpinning) return;
+      const input = document.querySelector(`.custom-bid-input[data-input-id="${lotId}"]`);
+      if (!input) return;
+      const delta = Number(input.value);
+      if (!delta || isNaN(delta)) return;
+
+      const lot = lots.find(l => l.id === lotId);
+      if (!lot) return;
+
+      lot.bid = Math.max(1, lot.bid + delta);
+      sfx.coin();
+      saveLots();
+      renderAll();
+    }
+
+    // Event Listeners
     document.getElementById("addForm").addEventListener("submit", e => {
       e.preventDefault();
       if (isSpinning) return;
@@ -1182,6 +1401,7 @@
 
       nameInput.value = "";
       bidInput.value = "";
+      sfx.coin();
       saveLots();
       renderAll();
     });
@@ -1195,19 +1415,35 @@
       const lot = lots.find(l => l.id === id);
       if (!lot) return;
 
-      if (action === "add100") lot.bid += 100;
-      if (action === "add500") lot.bid += 500;
-      if (action === "restore") {
+      if (action === "add100") {
+        lot.bid += 100;
+        sfx.coin();
+      } else if (action === "add500") {
+        lot.bid += 500;
+        sfx.coin();
+      } else if (action === "addCustom") {
+        applyCustomBid(id);
+        return;
+      } else if (action === "restore") {
         lot.eliminated = false;
         if (lastEliminatedId === lot.id) lastEliminatedId = null;
-      }
-      if (action === "delete") {
+        sfx.restore();
+      } else if (action === "delete") {
         lots = lots.filter(l => l.id !== id);
         if (lastEliminatedId === id) lastEliminatedId = null;
       }
 
       saveLots();
       renderAll();
+    });
+
+    // Поддержка нажатия Enter в поле пользовательской суммы у существующего лота
+    document.getElementById("lotList").addEventListener("keydown", e => {
+      if (e.key === "Enter" && e.target.classList.contains("custom-bid-input")) {
+        e.preventDefault();
+        const lotId = Number(e.target.dataset.inputId);
+        applyCustomBid(lotId);
+      }
     });
 
     document.getElementById("sortBtn").addEventListener("click", () => {
@@ -1262,7 +1498,10 @@
     document.getElementById("modalUndoBtn").addEventListener("click", () => {
       if (lastEliminatedId !== null) {
         const lot = lots.find(l => l.id === lastEliminatedId);
-        if (lot) lot.eliminated = false;
+        if (lot) {
+          lot.eliminated = false;
+          sfx.restore();
+        }
         lastEliminatedId = null;
         saveLots();
         renderAll();
@@ -1274,6 +1513,20 @@
       document.getElementById("resultModal").classList.remove("open");
     });
 
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      sfx.enabled = !sfx.enabled;
+      localStorage.setItem("red_lot_sound_enabled", JSON.stringify(sfx.enabled));
+      if (sfx.enabled) sfx.coin();
+      updateSoundUI();
+    });
+
+    document.getElementById("volumeSlider").addEventListener("input", e => {
+      sfx.volume = Number(e.target.value) / 100;
+      localStorage.setItem("red_lot_sound_volume", String(e.target.value));
+      document.getElementById("volumeVal").textContent = e.target.value + "%";
+    });
+
+    // Timer logic
     function renderTimer() {
       const m = Math.floor(timerSeconds / 60);
       const s = timerSeconds % 60;
@@ -1288,11 +1541,15 @@
         timerInterval = null;
         btn.textContent = "Старт";
       } else {
+        sfx.ensureContext();
         btn.textContent = "Пауза";
         timerInterval = setInterval(() => {
           if (timerSeconds > 0) {
             timerSeconds--;
             renderTimer();
+            if (timerSeconds === 0) {
+              sfx.timerAlarm();
+            }
           } else {
             clearInterval(timerInterval);
             timerInterval = null;
@@ -1320,6 +1577,7 @@
       renderTimer();
     });
 
+    updateSoundUI();
     renderTimer();
     renderAll();
   </script>
